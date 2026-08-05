@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DOULAT PORTAL — Free AI Tools Directory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0a0d12;
+    --bg-raised: #10141b;
+    --line: #1e2530;
+    --ink: #e8ecf1;
+    --ink-dim: #8792a3;
+    --accent: #7c5cff;
+    --accent-2: #00d9b5;
+    --warn: #ff6b57;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Space Grotesk', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono{ font-family: 'IBM Plex Mono', monospace; }
+
+  /* ambient grid backdrop */
+  .grid-bg{
+    position: fixed; inset:0; z-index:-1;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 42px 42px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 90%);
+    opacity: 0.5;
+  }
+
+  header{
+    padding: 64px 24px 40px;
+    max-width: 1100px;
+    margin: 0 auto;
+    text-align:center;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    color: var(--accent-2);
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+  h1{
+    font-size: clamp(2.2rem, 6vw, 4rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    background: linear-gradient(120deg, #fff 30%, var(--accent) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .subhead{
+    margin-top: 18px;
+    color: var(--ink-dim);
+    font-size: 1.05rem;
+    max-width: 620px;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.6;
+  }
+  .credit{
+    margin-top: 14px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--ink-dim);
+  }
+  .credit b{ color: var(--accent-2); }
+
+  .search-wrap{
+    max-width: 640px;
+    margin: 36px auto 0;
+    position: relative;
+  }
+  #search{
+    width: 100%;
+    padding: 16px 20px 16px 48px;
+    background: var(--bg-raised);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    color: var(--ink);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 15px;
+    outline: none;
+    transition: border-color .2s;
+  }
+  #search:focus{ border-color: var(--accent); }
+  .search-icon{
+    position:absolute; left:18px; top:50%; transform:translateY(-50%);
+    color: var(--ink-dim); font-size: 16px; pointer-events:none;
+  }
+
+  .filters{
+    max-width: 900px;
+    margin: 22px auto 0;
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    justify-content:center;
+  }
+  .chip{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    color: var(--ink-dim);
+    background: transparent;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .chip:hover{ border-color: var(--accent); color: var(--ink); }
+  .chip.active{ background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  main{
+    max-width: 1100px;
+    margin: 56px auto 0;
+    padding: 0 24px 100px;
+  }
+
+  .category{
+    margin-bottom: 52px;
+  }
+  .cat-head{
+    display:flex;
+    align-items:baseline;
+    gap: 12px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 12px;
+  }
+  .cat-num{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--accent-2);
+  }
+  .cat-title{
+    font-size: 1.3rem;
+    font-weight: 600;
+  }
+  .cat-count{
+    margin-left: auto;
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--ink-dim);
+  }
+
+  .tools-grid{
+    display:grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 14px;
+  }
+  .tool-card{
+    background: var(--bg-raised);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 18px;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    text-decoration:none;
+    color:var(--ink);
+    transition: transform .15s, border-color .15s;
+    position:relative;
+    overflow:hidden;
+  }
+  .tool-card:hover{
+    transform: translateY(-3px);
+    border-color: var(--accent);
+  }
+  .tool-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:8px;
+  }
+  .tool-name{ font-weight:600; font-size: 1rem; }
+  .tool-tag{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    white-space:nowrap;
+  }
+  .tag-nosignup{ background: rgba(0,217,181,0.12); color: var(--accent-2); }
+  .tag-freeacct{ background: rgba(124,92,255,0.14); color: var(--accent); }
+  .tag-freetier{ background: rgba(255,107,87,0.12); color: var(--warn); }
+
+  .tool-desc{
+    font-size: 13px;
+    color: var(--ink-dim);
+    line-height: 1.5;
+    flex:1;
+  }
+  .tool-url{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-dim);
+    opacity: .7;
+  }
+
+  .empty-state{
+    text-align:center;
+    padding: 60px 20px;
+    color: var(--ink-dim);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    display:none;
+  }
+
+  footer{
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 30px 24px 60px;
+    text-align:center;
+    color: var(--ink-dim);
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12px;
+    border-top: 1px solid var(--line);
+  }
+  footer b{ color: var(--accent-2); }
+
+  @media (prefers-reduced-motion: reduce){
+    .tool-card{ transition:none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+
+<header>
+  <div class="eyebrow">// curated · legal · zero cost</div>
+  <h1>Doulat Portal</h1>
+  <p class="subhead">A hand-checked directory of real, currently-free AI tools — chat, image, video, audio, code, and research. Every link goes straight to the tool's own site. No middleman, no fake logins.</p>
+  <p class="credit">Built &amp; maintained by <b>Doulat</b></p>
+
+  <div class="search-wrap">
+    <span class="search-icon">⌕</span>
+    <input id="search" type="text" placeholder="Search tools — e.g. image, voice, coding..." autocomplete="off">
+  </div>
+
+  <div class="filters" id="filters"></div>
+</header>
+
+<main id="main"></main>
+
+<div class="empty-state" id="emptyState">No tools match that search. Try a different word, or clear the filter.</div>
+
+<footer>
+  <p><b>Honest note:</b> "free" here means a genuine free plan or free tier exists today — check each site, since limits and pricing can change. This is a curated list, not literally every AI tool in existence.</p>
+</footer>
+
+<script>
+const DATA = [
+  {
+    category: "Chat & Writing",
+    tools: [
+      {name:"Claude", url:"https://claude.ai", desc:"Anthropic's assistant — writing, reasoning, coding, file analysis.", tag:"freeacct"},
+      {name:"ChatGPT", url:"https://chatgpt.com", desc:"OpenAI's general-purpose chat assistant with a free tier.", tag:"freeacct"},
+      {name:"Gemini", url:"https://gemini.google.com", desc:"Google's assistant, integrated with Search and Workspace.", tag:"freeacct"},
+      {name:"Perplexity", url:"https://www.perplexity.ai", desc:"AI answer engine with cited web sources.", tag:"nosignup"},
+      {name:"HuggingChat", url:"https://huggingface.co/chat", desc:"Free open-source model chat from Hugging Face.", tag:"freeacct"},
+      {name:"Poe", url:"https://poe.com", desc:"One place to try many chat models side by side.", tag:"freeacct"}
+    ]
+  },
+  {
+    category: "Image Generation",
+    tools: [
+      {name:"Bing Image Creator", url:"https://www.bing.com/images/create", desc:"Free DALL·E-powered image generation from Microsoft.", tag:"freeacct"},
+      {name:"Playground AI", url:"https://playground.com", desc:"Free daily image generations with a friendly editor.", tag:"freeacct"},
+      {name:"Craiyon", url:"https://www.craiyon.com", desc:"Fully free, no-signup image generator (lower fidelity).", tag:"nosignup"},
+      {name:"Leonardo.Ai", url:"https://leonardo.ai", desc:"Free daily credits for detailed AI art and assets.", tag:"freeacct"},
+      {name:"Ideogram", url:"https://ideogram.ai", desc:"Free tier, especially strong at rendering text in images.", tag:"freeacct"}
+    ]
+  },
+  {
+    category: "Video",
+    tools: [
+      {name:"CapCut AI Tools", url:"https://www.capcut.com", desc:"Free AI video editing — captions, backgrounds, effects.", tag:"freeacct"},
+      {name:"Runway (free tier)", url:"https://runwayml.com", desc:"Limited free credits for AI video generation and editing.", tag:"freetier"},
+      {name:"Pika", url:"https://pika.art", desc:"Text/image-to-video with a free starter tier.", tag:"freetier"},
+      {name:"Kapwing", url:"https://www.kapwing.com", desc:"Browser video editor with free AI subtitle/edit tools.", tag:"freeacct"}
+    ]
+  },
+  {
+    category: "Audio & Music",
+    tools: [
+      {name:"Suno", url:"https://suno.com", desc:"Generate full songs from a text prompt, free tier included.", tag:"freetier"},
+      {name:"ElevenLabs", url:"https://elevenlabs.io", desc:"Realistic AI voice generation with a free monthly quota.", tag:"freetier"},
+      {name:"Udio", url:"https://www.udio.com", desc:"AI music generation, free credits to start.", tag:"freetier"},
+      {name:"Otter.ai", url:"https://otter.ai", desc:"Free AI meeting transcription and notes.", tag:"freeacct"}
+    ]
+  },
+  {
+    category: "Code & Dev",
+    tools: [
+      {name:"Claude Code", url:"https://claude.com/product/claude-code", desc:"Agentic coding assistant for the terminal and editors.", tag:"freeacct"},
+      {name:"Google Colab", url:"https://colab.research.google.com", desc:"Free cloud notebooks with GPU access for ML/code.", tag:"freeacct"},
+      {name:"Replit", url:"https://replit.com", desc:"Free in-browser coding with an AI assistant built in.", tag:"freeacct"},
+      {name:"CodeSandbox", url:"https://codesandbox.io", desc:"Instant free dev environments, AI-assisted.", tag:"freeacct"}
+    ]
+  },
+  {
+    category: "Productivity & Docs",
+    tools: [
+      {name:"Gamma", url:"https://gamma.app", desc:"Free AI-generated presentations, docs, and webpages.", tag:"freeacct"},
+      {name:"Notion AI", url:"https://www.notion.so", desc:"Notes and docs workspace with built-in AI features.", tag:"freeacct"},
+      {name:"NotebookLM", url:"https://notebooklm.google", desc:"Free Google tool that turns your notes/sources into summaries and audio.", tag:"freeacct"},
+      {name:"Canva AI", url:"https://www.canva.com", desc:"Free design tool with Magic Studio AI features.", tag:"freeacct"}
+    ]
+  },
+  {
+    category: "Research & Data",
+    tools: [
+      {name:"Consensus", url:"https://consensus.app", desc:"AI search engine over peer-reviewed research papers.", tag:"freetier"},
+      {name:"Elicit", url:"https://elicit.com", desc:"Free-tier AI research assistant for literature review.", tag:"freetier"},
+      {name:"Wolfram Alpha", url:"https://www.wolframalpha.com", desc:"Free computational answer engine for math and data.", tag:"nosignup"}
+    ]
+  }
+];
+
+const filtersEl = document.getElementById('filters');
+const mainEl = document.getElementById('main');
+const searchEl = document.getElementById('search');
+const emptyEl = document.getElementById('emptyState');
+
+const TAG_LABEL = { nosignup: "no signup", freeacct: "free account", freetier: "free tier" };
+
+let activeCategory = "all";
+
+function renderFilters(){
+  const cats = ["all", ...DATA.map(d => d.category)];
+  filtersEl.innerHTML = cats.map(c =>
+    `<button class="chip ${c===activeCategory?'active':''}" data-cat="${c}">${c === "all" ? "All categories" : c}</button>`
+  ).join('');
+  filtersEl.querySelectorAll('.chip').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      activeCategory = btn.dataset.cat;
+      renderFilters();
+      render();
+    });
+  });
+}
+
+function render(){
+  const q = searchEl.value.trim().toLowerCase();
+  let visibleTotal = 0;
+  let html = "";
+
+  DATA.forEach((cat, i) => {
+    if(activeCategory !== "all" && activeCategory !== cat.category) return;
+
+    const matched = cat.tools.filter(t =>
+      !q || t.name.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q) || cat.category.toLowerCase().includes(q)
+    );
+    if(matched.length === 0) return;
+
+    visibleTotal += matched.length;
+
+    html += `
+      <div class="category">
+        <div class="cat-head">
+          <span class="cat-num mono">${String(i+1).padStart(2,'0')}</span>
+          <span class="cat-title">${cat.category}</span>
+          <span class="cat-count mono">${matched.length} tool${matched.length>1?'s':''}</span>
+        </div>
+        <div class="tools-grid">
+          ${matched.map(t => `
+            <a class="tool-card" href="${t.url}" target="_blank" rel="noopener noreferrer">
+              <div class="tool-top">
+                <span class="tool-name">${t.name}</span>
+                <span class="tool-tag tag-${t.tag}">${TAG_LABEL[t.tag]}</span>
+              </div>
+              <div class="tool-desc">${t.desc}</div>
+              <div class="tool-url mono">${t.url.replace('https://','')}</div>
+            </a>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  });
+
+  mainEl.innerHTML = html;
+  emptyEl.style.display = visibleTotal === 0 ? 'block' : 'none';
+}
+
+searchEl.addEventListener('input', render);
+renderFilters();
+render();
+</script>
+
+</body>
+</html>
